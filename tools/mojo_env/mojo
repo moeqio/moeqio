@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+if [[ -n ${MOJO_SDK_ROOT:-} ]]; then
+    root=$(realpath -e -- "$MOJO_SDK_ROOT")
+    [[ -x $root/bin/mojo && -r $root/lib/mojo/std.mojoc && -r $root/lib/libKGENCompilerRTShared.so ]] || {
+        echo 'Incomplete native Mojo 1.3.0 SDK: check compiler, std and runtime' >&2
+        exit 1
+    }
+    export LD_LIBRARY_PATH="$root/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export MODULAR_MAX_PACKAGE_ROOT=$root MODULAR_MOJO_MAX_PACKAGE_ROOT=$root
+    export MODULAR_MOJO_MAX_DRIVER_PATH=$root/bin/mojo MODULAR_MOJO_MAX_IMPORT_PATH=$root/lib/mojo
+    export PATH=$root/bin:$PATH
+    driver=$root/bin/mojo
+else
+    driver=${MOJO:-mojo}
+fi
+args=()
+if [[ ${MOJO_PRIVATE_MOUNT:-0} == 1 ]]; then args+=(--private-mount); fi
+exec "$here/launch.sh" "${args[@]}" -- "$driver" "$@"

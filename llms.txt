@@ -1,0 +1,73 @@
+# Moeqio Community v0.1.0-rc.7 · Task index / 任务索引
+
+[Standalone SSE encoder / 独立 SSE 编码器示例](examples/event_stream/main.mojo) · `from moeqio.event_stream import EventStream`
+
+Run from the source root / 在源码根目录运行：`tools/mojo_env/mojo run -I . examples/event_stream/main.mojo`
+
+`EventStream.encode` writes a named `news` event with multiline data to stdout in this example. Look for `id: 9`, `retry: 250` and the `: heartbeat` comment. No listener is started. / 本例将含多行数据的 `news` 事件输出到终端，可看到 `id: 9`、`retry: 250` 和心跳注释 `: heartbeat`，不监听端口。
+
+Optional / 可选：[Bind HTTP integers and return JSON / 读取 HTTP 整数并返回 JSON](examples/api/README.md) · `from moeqio.api import query_uint, json_uint` · [caller / 示例](examples/api/main.mojo)
+
+Follow [setup / 环境准备](README.md) first. Run each command from the source root. The [runner](tools/local_demo/run.sh) builds in a fresh temporary directory and removes it on exit. See [scope / 范围](RELEASE.md).
+
+先按快速开始安装环境，再从源码根目录执行命令。脚本每次使用新的临时目录，退出时删除示例数据。点击任务标题查看调用代码。
+
+## [Route HTTP requests / HTTP 路由与健康检查](examples/service_quickstart/main.mojo)
+
+- `from moeqio.router import Router`
+- `tools/mojo_env/mojo run -I . examples/service_quickstart/main.mojo`
+- 200 JSON, 405 Allow, 404; no socket / 仅在内存中分发。
+
+## [Dynamic routes and raw captures / 动态路由与原始捕获](examples/gallery/README.md)
+
+- [Gallery / 画廊示例](examples/gallery/main.mojo) · `from moeqio.route_links import RouteLinks` · `route` → `route_id`, `params`, `query_uint` (selected ID and query binding / 命中编号与查询参数绑定)
+- HEAD fallback, 405 Allow / HEAD 回退与允许的方法：`RouteResult.allow` · registration conflicts / 注册冲突：`from moeqio.router import Router` → `register_checked`
+- `tools/mojo_env/mojo run -I . examples/gallery/main.mojo` → `PASS gallery`
+
+## [Reverse routing: generate links / 反向路由与生成链接](examples/route_links/README.md)
+
+- `from moeqio.route_links import RouteLinks` · `RouteLinks.path_for` → `request_path` + `query_uint` · [caller / 示例](examples/route_links/main.mojo)
+- `tools/mojo_env/mojo run -I . examples/route_links/main.mojo`
+- `PASS route links`: raw captures, query round trip, shadowed link rejection / 原始路径参数、查询往返、拒绝被遮蔽的链接。
+
+## [Count files and bytes / 统计文件数和字节数](examples/metrics/batch.mojo)
+
+- `from moeqio.observe.local import CounterFamily`
+- `tools/local_demo/run.sh metrics`
+- `files result=nonempty 1`, `files result=empty 1`, `bytes source=file 4`.
+
+## [Validate JSON / 校验 JSON 与 UTF-8](examples/json_check/main.mojo)
+
+- `from moeqio.codec.json_check import check_json`
+- `tools/local_demo/run.sh json`
+- `OK`, then `invalid UTF-8 lead`. The invalid input must exit 1 with empty stdout; the runner succeeds. / 第二个输入应被拒绝，退出码为 1，标准输出为空；脚本整体成功。
+
+## [Drain a channel and clean up tasks / 通道排空与子任务清理](examples/task_cli.mojo)
+
+- `from moeqio.channel import Channel, WaitStatus` · `from moeqio.runtime import task_scope`
+- `tools/local_demo/run.sh task`
+- Capacity-one FIFO, retained rejected send, cleanup before failure reporting, then [child exit](examples/child_exit/main.mojo). / 容量为一，按序排空；发送失败时保留原值，清理后报告失败，再检查子任务退出。
+
+## [Render HTML fragments / 渲染 HTML 片段](examples/ui/README.md)
+
+- `from moeqio.ui import heading, item, field`
+- [List and empty state / 列表与空状态](examples/ui/queue.mojo) · [Escaped form field / 表单字段转义](examples/ui/draft.mojo) · [Bilingual views / 双语页面](examples/ui/locale.mojo)
+
+## [Serve two loopback clients / 双客户端回环通信](examples/night_web/serve_two.mojo)
+
+- `from moeqio.http_wire import RequestDecoder`
+- `tools/local_demo/run.sh loopback`
+- [Client check](tools/local_demo/two_clients.c): B completes while A pauses mid-body. / A 尚未发完请求体时，B 已收到完整响应。
+
+## [Import framed records into SQLite / 将分帧记录导入 SQLite](examples/offline_import/main.mojo)
+
+- `from moeqio.storage.sqlite import SQLiteStore`
+- `tools/local_demo/run.sh import`
+- Reopen the database and read `a=1`, `b=2`. / 重新打开数据库后应读到这两条记录。
+
+## [Recover interrupted SQLite outbox delivery / 恢复中断的 SQLite 发件箱投递](examples/local_outbox/relay.mojo)
+
+- `from moeqio.messaging.local_outbox import relay_once`
+- `tools/local_demo/run.sh outbox`
+- [Produce](examples/local_outbox/produce.mojo) → relay exit 75 after sink commit → [report](examples/outbox_report/main.mojo) still Pending → retry → Delivered, one sink row. A missing receipt does not prove failure. Retry the same ID against the same databases within this demo. / 目标库提交后中继故意以 75 退出，源库仍显示待投递。缺少回执不代表写入失败。示例在同一次运行中沿用原数据库和记录 ID 重试，最终显示已投递，目标库仅一条记录。
+[HTTPS POST / 流式请求](examples/http_stream/README.md) · [Responses SSE / 增量事件终态](examples/sse_reader/README.md) `from moeqio.sse_https import stream_events` · [SQLite collectors / 分页采集与重放](examples/collectors/README.md)
