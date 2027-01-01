@@ -1,46 +1,64 @@
-# Moeqio Community v0.1.0-rc.7 · Release candidate / 发布候选版
+**English** · [简体中文](README.zh-CN.md)
 
-[Standalone SSE encoder / 独立 SSE 编码器示例](examples/event_stream/main.mojo) · `from moeqio.event_stream import EventStream`
+<img src="docs/assets/Moeqio-B10.svg" width="80" height="80" alt="Moeqio">
 
-Run from the source root / 在源码根目录运行：`tools/mojo_env/mojo run -I . examples/event_stream/main.mojo`
+# Moeqio Community
 
-`EventStream.encode` writes a named `news` event with multiline data to stdout in this example. Look for `id: 9`, `retry: 250` and the `: heartbeat` comment. No listener is started. / 本例将含多行数据的 `news` 事件输出到终端，可看到 `id: 9`、`retry: 250` 和心跳注释 `: heartbeat`，不监听端口。
+[![v0.1.0-rc.7](https://img.shields.io/badge/release-v0.1.0--rc.7-006B60)](https://github.com/moeqio/moeqio/releases/tag/v0.1.0-rc.7)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-235C96)](LICENSE)
 
-[Stream HTTP responses and SSE / HTTP 流式响应与服务器发送事件](examples/stream/README.md) · `from moeqio.stream import serve` · [caller / 示例](examples/stream/main.mojo)
+**A Mojo runtime and service toolkit for building HTTP APIs, streaming responses and running local tasks.**
 
-Optional / 可选：[Bind HTTP integers and return JSON / 读取 HTTP 整数并返回 JSON](examples/api/README.md) · `from moeqio.api import query_uint, json_uint` · [caller / 示例](examples/api/main.mojo)
+Moeqio (moh-eh-kee-oh, Q pronounced /k/) is independent of Modular and is not affiliated with or endorsed by Modular.
 
-Moeqio (moh-eh-kee-oh, Q pronounced /k/) is an independent runtime and service toolkit for Mojo. It is not affiliated with or endorsed by Modular.
+## Why Moeqio?
 
-Moeqio 是面向 Mojo 的独立运行时与服务工具包。先在内存中测试 HTTP 路由，再按任务选择示例。
+Test your routes before opening a socket. The same in-memory example checks the JSON body, the methods a client can use and what happens when a path is missing. When you need a real connection, use the loopback demo or a streaming server example.
 
-[Task index / 任务索引](llms.txt) · [HTML examples / HTML 示例](examples/ui/README.md) · [RC7 scope / 预览范围](RELEASE.md)
+<a name="quick-start--快速开始"></a>
 
-## Quick start / 快速开始
+## Quick start
 
-On Linux x86-64 install a native Mojo 1.3.0 SDK separately. Set `MOJO_SDK_ROOT` to its absolute prefix containing `bin/mojo`, `lib/mojo/std.mojoc` and `lib/libKGENCompilerRTShared.so`, or use an already configured native `mojo` on PATH (`MOJO` may specify its absolute path). Install Bash, coreutils and awk. Only on LXC with verified dense CPU renumbering, export `MOJO_PRIVATE_MOUNT=1` (requires util-linux and permission to create a private mount namespace). Run the [health route](examples/service_quickstart/main.mojo) from the extracted root.
+From a checkout or extracted source tree, run the [health route](examples/service_quickstart/main.mojo) without a server or database.
 
-Linux x86-64 需另装原生 Mojo 1.3.0 SDK、Bash、coreutils 和 awk。将 `MOJO_SDK_ROOT` 设为含 `bin/mojo` 和 `lib/mojo` 的绝对路径，或使用已配置好的原生 `mojo`。在解压根目录测试健康检查路由，无需服务器或数据库。
+- On Linux x86-64, install the native Mojo 1.3.0 SDK separately, plus Bash, coreutils and awk.
+- Replace `/path/to/sdk` with the absolute prefix containing `bin/mojo`, `lib/mojo/std.mojoc` and `lib/libKGENCompilerRTShared.so`. Skip the export if a configured native `mojo` is on `PATH` or `MOJO` points to its absolute path.
+- Only on LXC with verified dense CPU renumbering, export `MOJO_PRIVATE_MOUNT=1`. This requires util-linux and permission to create a private mount namespace.
+
+Run from the source root:
 
 ```sh
-export MOJO_SDK_ROOT=/path/to/sdk  # replace with your SDK prefix / 改为实际路径
+export MOJO_SDK_ROOT=/path/to/sdk
 tools/mojo_env/mojo --version
 tools/mojo_env/mojo run -I . examples/service_quickstart/main.mojo
 ```
 
 Expect `PASS: 200 JSON, 405 Allow, 404`. `GET /health` returns `{"ok":true}`. `POST /health` returns 405 with `Allow: GET, HEAD`. `GET /missing` returns 404.
 
-看到上述 PASS 表示三个断言场景均通过：GET 返回 JSON，POST 被拒绝并列出允许的方法，未知路径返回 404。此示例不监听端口。
+## Features and examples
 
-[Dynamic routes, HEAD, Allow and conflicts / 动态路由、方法与冲突](examples/gallery/README.md) · [caller / 示例](examples/gallery/main.mojo)
+| Task | Where to start |
+| --- | --- |
+| Match dynamic routes, handle HEAD and Allow, detect conflicts | [Routing guide](examples/gallery/README.md) · [Caller](examples/gallery/main.mojo) |
+| Generate links with `RouteLinks.path_for` | [Reverse routing](examples/route_links/README.md) · [Caller](examples/route_links/main.mojo) |
+| Parse HTTP integers and return JSON (optional) | [API guide](examples/api/README.md) · [Caller](examples/api/main.mojo) · `from moeqio.api import query_uint, json_uint` |
+| Stream HTTP responses and server-sent events (SSE) | [Streaming guide](examples/stream/README.md) · [Caller](examples/stream/main.mojo) · `from moeqio.stream import serve` |
+| Send a streaming request or read incremental events | [HTTPS POST](examples/http_stream/README.md) · [Responses SSE and terminal states](examples/sse_reader/README.md) · `from moeqio.sse_https import stream_events` |
+| Collect pages, replay records or render HTML | [SQLite collectors](examples/collectors/README.md) · [HTML examples](examples/ui/README.md) |
 
-[Reverse routing / 反向路由与生成链接](examples/route_links/README.md) · `RouteLinks.path_for` · [caller / 示例](examples/route_links/main.mojo)
+### Encode an event without a listener
 
-## Try a local demo / 运行本地示例
+The [standalone encoder](examples/event_stream/main.mojo) uses `from moeqio.event_stream import EventStream`. Run it from the source root:
 
-For the [runner](tools/local_demo/run.sh), install Bash, coreutils, diff and grep. Native demos need a C compiler (`cc`); SQLite demos also need the SQLite development headers and library.
+```sh
+tools/mojo_env/mojo run -I . examples/event_stream/main.mojo
+```
 
-运行脚本需安装 Bash、coreutils、diff 和 grep。涉及原生代码的示例需有 C 编译器（`cc`），SQLite 示例还需 SQLite 开发头文件和库。
+`EventStream.encode` writes a named `news` event with multiline data to stdout. Look for `id: 9`, `retry: 250` and the `: heartbeat` comment. No listener starts.
+
+### Try a local demo
+
+The [runner](tools/local_demo/run.sh) needs Bash, coreutils, diff and grep. Native demos need a C compiler (`cc`); SQLite demos also need the SQLite development headers and library.
 
 ```sh
 tools/local_demo/run.sh metrics
@@ -48,13 +66,28 @@ tools/local_demo/run.sh metrics
 
 Expect one empty file and one four-byte file. For real sockets, choose **loopback** in the [task index](llms.txt).
 
-预期统计结果为一个空文件和一个四字节文件。需要真实套接字时，请在任务索引中选择 **loopback**。
+## Documentation and AI integration
 
-## RC7: Mojo 1.3.0
+Give your coding assistant the bilingual [task index](llms.txt) and [RC7 release scope](RELEASE.md) from this checkout. Ask it to use the listed public imports, adapt the linked caller and run the command from the source root. Compare the result with the expected output. For example: “Use the health route example to test `GET /ready` in memory. Keep the 405 and 404 checks.”
 
-Rebuild with the same SDK used for linking. If the loader cannot locate the runtime, use `LD_LIBRARY_PATH="$MOJO_SDK_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./your-binary`. For callers migrating from Mojo 1.2, `find` and `rfind` now return an optional index; `.or_else(-1)` preserves the former missing-index convention. Use `StringSpan` for borrowed text.
+RC7 is a release candidate. Underscore-prefixed helpers are internal; unlisted modules are experimental. Signatures may change before 1.0. There is no stable ABI or production SLA. In-memory tests do not verify network delivery, durability or sustained load.
 
-请使用同一套 SDK 重新编译和链接。运行时库位于 `$MOJO_SDK_ROOT/lib`。`find` 和 `rfind` 现返回可选索引，使用 `.or_else(-1)` 可保留未找到时的旧行为。
+### Tasks, storage and program boundaries
 
-Use `from moeqio.channel import Channel, WaitStatus` and `from moeqio.runtime import task_scope` for the task example. Previous import paths are retained. `examples/task_cli.mojo` demonstrates rejection and cancellation. `examples/outbox_report/main.mojo` reads a SQLite snapshot through `moeqio.storage.outbox_report.outbox_html`. The night_web programs and the local_outbox crash injector are low-level integration fixtures. Standalone broker programs have moved from `moeqio/` to `programs/` with companion imports under `programs/support`; they are not public library modules. Run `tools/mojo_env/mojo doc --diagnose-missing-doc-strings -Werror -o /dev/null moeqio` from the package root.
-[HTTPS POST / 流式请求](examples/http_stream/README.md) · [Responses SSE / 增量事件终态](examples/sse_reader/README.md) `from moeqio.sse_https import stream_events` · [SQLite collectors / 分页采集与重放](examples/collectors/README.md)
+- [Task CLI](examples/task_cli.mojo) demonstrates rejection and cancellation. Use `from moeqio.channel import Channel, WaitStatus` and `from moeqio.runtime import task_scope`. Previous import paths still work.
+- [Outbox report](examples/outbox_report/main.mojo) reads a SQLite snapshot through `moeqio.storage.outbox_report.outbox_html`.
+- The `night_web` programs and the `local_outbox` crash injector are low-level integration fixtures. Standalone broker programs moved from `moeqio/` to [programs/](programs/) with companion imports under [programs/support](programs/support/). They are not public library modules.
+
+### RC7: Mojo 1.3.0
+
+Rebuild native adapters from this tree. Use the same SDK for compilation and linking. If the loader cannot locate the runtime, use `LD_LIBRARY_PATH="$MOJO_SDK_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./your-binary`. When migrating from Mojo 1.2, `find` and `rfind` now return an optional index. Use `.or_else(-1)` to preserve the previous missing-index convention and `StringSpan` for borrowed text.
+
+Check documentation from the package root:
+
+```sh
+tools/mojo_env/mojo doc --diagnose-missing-doc-strings -Werror -o /dev/null moeqio
+```
+
+## License
+
+[Apache License 2.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
